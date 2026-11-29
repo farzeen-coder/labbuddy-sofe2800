@@ -18,7 +18,7 @@
   --radius-panel: 8px;
 }
 
-/* v1.0 block kept, v2.0 swaps Geist for IBM Plex (set up in layout.tsx next) */
+/* v2.0: IBM Plex replaces Geist (loaded in layout.tsx) */
 @theme inline {
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -47,14 +47,7 @@ html { scroll-behavior: smooth; } /* v1.0, unchanged */
 }
 .fade-up { animation: fade-up 0.35s ease-out both; }
 
-/* v1.0, unchanged for now. The old hero card uses it, so it goes when page.tsx is rewritten */
-@keyframes grow-bar {
-  from { width: 0; }
-  to { width: 66.67%; }
-}
-.bar-grow { animation: grow-bar 1.2s 0.4s ease-out both; }
-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .fade-up, .bar-grow { animation: none; }
+  .fade-up { animation: none; }
 }
