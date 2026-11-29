@@ -1,39 +1,45 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+// v2.0: IBM Plex replaces Geist
+import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const plexSans = IBM_Plex_Sans({
+  variable: "--font-plex-sans",
   subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
   subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
+// v2.0: new title and description. No team or school credit in the metadata
 export const metadata: Metadata = {
-  title: "LabBuddy | Lab reports, without the chaos",
+  title: "LabBuddy 2.0",
   description:
-    "Pre-labs, partner tasks and deadlines in one shared dashboard for lab partners. Built by Clueless Commit at Ontario Tech University.",
+    "Plan a lab with your partner. One shared checklist, task split and deadline list. No account needed.",
   openGraph: {
-    title: "LabBuddy",
-    description: "Pre-labs, partner tasks and deadlines in one shared dashboard.",
+    title: "LabBuddy 2.0",
+    description: "One shared checklist, task split and deadline list for lab partners.",
     type: "website",
   },
 };
 
+// v2.0: browser bar color follows the new white page (v1.0 was indigo)
 export const viewport: Viewport = {
-  themeColor: "#1e1b4b",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${plexSans.variable} ${plexMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-slate-900 font-sans">{children}</body>
+      {/* v2.0: removed bg-slate-900 so the tokens in globals.css apply */}
+      <body className="min-h-full font-sans">{children}</body>
     </html>
   );
 }
