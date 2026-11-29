@@ -1,26 +1,57 @@
 @import "tailwindcss";
 
+/* v2.0: design tokens. Each color becomes a utility, for example bg-paper, text-ink, border-line, text-copper */
+@theme static {
+  --color-paper: #ffffff;
+  --color-wash: #f6f6f7;
+  --color-ink: #17181a;
+  --color-ink-soft: #55585e;
+  --color-ink-faint: #6b6f76;
+  --color-line: #e3e4e6;
+  --color-line-strong: #c9cbcf;
+  --color-copper: #b4531f;
+  --color-copper-dark: #9a4418;
+  --color-overdue: #b42318;
+  --color-soon: #9a5b00;
+  --color-ok: #1f7a4d;
+  --radius-control: 4px;
+  --radius-panel: 8px;
+}
+
+/* v1.0 block kept, v2.0 swaps Geist for IBM Plex (set up in layout.tsx next) */
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* v1.0 had a dark slate page with mismatched text color. v2.0 is ink on white */
 body {
-  background: #1e293b;
-  color: #0f172a;
+  @apply bg-paper text-ink font-sans antialiased;
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; } /* v1.0, unchanged */
 
+/* v2.0: visible keyboard focus and a quiet selection color */
+:focus-visible {
+  outline: 2px solid var(--color-copper);
+  outline-offset: 2px;
+}
+::selection {
+  background: color-mix(in srgb, var(--color-copper) 22%, transparent);
+}
+
+/* v2.0: shorter, smaller entrance (v1.0 was 12px over 0.5s) */
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
+.fade-up { animation: fade-up 0.35s ease-out both; }
+
+/* v1.0, unchanged for now. The old hero card uses it, so it goes when page.tsx is rewritten */
 @keyframes grow-bar {
   from { width: 0; }
   to { width: 66.67%; }
 }
-.fade-up { animation: fade-up 0.5s ease-out both; }
 .bar-grow { animation: grow-bar 1.2s 0.4s ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
