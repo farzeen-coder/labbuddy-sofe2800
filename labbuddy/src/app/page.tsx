@@ -1,10 +1,10 @@
 "use client";
-// Home page: start a new lab or join one with a 6-character code.
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import AccountBar from "@/components/AccountBar";
 
-// No 0/O or 1/I so codes are easy to read out loud to your partner.
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const makeCode = () =>
   Array.from({ length: 6 }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join("");
@@ -142,9 +142,7 @@ export default function Home() {
             </svg>
             <span className="text-lg font-semibold tracking-tight text-white">LabBuddy</span>
           </div>
-          <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-xs text-slate-300">
-            Ontario Tech · Project Sprint
-          </span>
+          <AccountBar />
         </nav>
 
         <section className="mt-14 grid items-center gap-12 lg:grid-cols-2">
@@ -240,12 +238,3 @@ export default function Home() {
     </div>
   );
 }
-
-
-
-      
-
-  
-      
-         
-    
