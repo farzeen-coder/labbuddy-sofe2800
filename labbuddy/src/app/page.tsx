@@ -9,83 +9,118 @@ const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const makeCode = () =>
   Array.from({ length: 6 }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join("");
 
+// v2.0: shared styles use the tokens from globals.css
 const input =
-  "mt-1.5 w-full rounded-lg border border-white/15 bg-white/10 px-3.5 py-2.5 text-white outline-none transition placeholder:text-slate-400 focus:border-indigo-300 focus:bg-white/15 focus:ring-2 focus:ring-indigo-300/30";
+  "w-full rounded-control border border-line-strong bg-paper px-3 py-2 text-ink placeholder:text-ink-faint";
 
-const label = "block text-sm font-medium text-slate-200";
+const field = "grid grid-cols-[6.5rem_1fr] items-center gap-3 text-sm text-ink-soft";
 
-const card =
-  "space-y-4 rounded-2xl border border-white/10 bg-white/[0.07] p-6 shadow-xl shadow-black/10 backdrop-blur";
+const primary =
+  "mt-6 rounded-control bg-copper px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-copper-dark disabled:opacity-60";
 
-function Check({ done }: { done: boolean }) {
+const tabBase = "-mb-px border-b-2 pb-2.5 text-sm transition-colors";
+
+// v2.0: the lab code is six separate cells, like pins on a component.
+// A real input sits invisibly on top, so typing, pasting and mobile keyboards all work.
+function CodeInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [focused, setFocused] = useState(false);
+  const sample = "K7M2QX";
   return (
-    <span
-      aria-hidden="true"
-      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
-        done ? "border-emerald-400 bg-emerald-400/90 text-slate-900" : "border-slate-500"
-      }`}
-    >
-      {done && (
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-          <path d="M2.5 6.5l2.2 2.2L9.5 3.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      )}
-    </span>
+    <div className="relative w-fit">
+      <div aria-hidden="true" className="flex gap-2 font-mono">
+        {Array.from({ length: 6 }, (_, i) => {
+          const active = focused && i === Math.min(value.length, 5);
+          const char = value[i];
+          return (
+            <div
+              key={i}
+              className={`flex h-12 w-10 items-center justify-center rounded-control border bg-paper text-lg ${
+                active ? "border-copper" : "border-line-strong"
+              } ${char ? "text-ink" : "text-line-strong"}`}
+            >
+              {char ?? (value ? "" : sample[i])}
+            </div>
+          );
+        })}
+      </div>
+      <input
+        aria-label="Lab code, 6 characters"
+        className="absolute inset-0 h-full w-full cursor-text opacity-0"
+        value={value}
+        onChange={(e) => onChange(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        maxLength={6}
+        autoComplete="off"
+        autoCapitalize="characters"
+        spellCheck={false}
+      />
+    </div>
   );
 }
 
-function Preview() {
+// v2.0: a static sample of the deadline axis the lab page uses. Replaces the v1.0 fake dashboard card.
+const AXIS_TICKS = [
+  { at: 0, label: "Nov 26" },
+  { at: 28.6, label: "Nov 30" },
+  { at: 57.1, label: "Dec 4" },
+  { at: 85.7, label: "Dec 8" },
+];
+const AXIS_MARKS = [
+  { at: 14.3, label: "Pre-lab", tone: "bg-overdue" },
+  { at: 35.7, label: "Report", tone: "bg-soon" },
+  { at: 85.7, label: "Reflection", tone: "bg-ok" },
+];
+
+function DeadlineAxis() {
   return (
-    <div aria-hidden="true" className="relative">
-      <div className="absolute -inset-4 rounded-3xl bg-gradient-to-tr from-indigo-500/30 via-violet-500/20 to-transparent blur-2xl" />
-      <div className="relative rounded-2xl border border-white/10 bg-slate-900/70 p-5 shadow-2xl shadow-black/20 backdrop-blur">
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-base font-semibold text-white">Circuits Lab 3</p>
-            <p className="mt-0.5 text-xs text-slate-400">2 partners · 3 tasks</p>
+    <figure aria-hidden="true" className="mt-12 max-w-md">
+      <div className="relative mx-2 h-[5.25rem]">
+        <div className="absolute top-0 h-11 border-l-[1.5px] border-copper" style={{ left: "21.4%" }} />
+        <span
+          className="absolute -top-0.5 font-mono text-xs text-copper"
+          style={{ left: "21.4%", transform: "translateX(6px)" }}
+        >
+          today
+        </span>
+        <div className="absolute inset-x-0 top-[30px] border-t border-line-strong" />
+        {[...AXIS_TICKS.map((t) => t.at), 100].map((at) => (
+          <div key={at} className="absolute top-[26px] h-2 border-l border-line-strong" style={{ left: `${at}%` }} />
+        ))}
+        {AXIS_MARKS.map((m) => (
+          <div key={m.label}>
+            <div
+              className={`absolute top-[25px] h-2.5 w-2.5 -translate-x-1/2 ${m.tone}`}
+              style={{ left: `${m.at}%` }}
+            />
+            <span
+              className="absolute top-11 -translate-x-1/2 font-mono text-xs text-ink-soft"
+              style={{ left: `${m.at}%` }}
+            >
+              {m.label}
+            </span>
           </div>
-          <span className="rounded-md bg-indigo-400/15 px-2 py-1 font-mono text-xs text-indigo-200">K7M2QX</span>
-        </div>
-
-        <div className="mt-5">
-          <div className="flex justify-between text-xs text-slate-300">
-            <span>Overall progress</span>
-            <span>2/3 done (67%)</span>
-          </div>
-          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10">
-            <div className="bar-grow h-full w-2/3 rounded-full bg-gradient-to-r from-indigo-400 to-violet-400" />
-          </div>
-        </div>
-
-        <ul className="mt-5 space-y-2.5 text-sm">
-          <li className="flex items-center gap-3 text-slate-400">
-            <Check done />
-            <span className="flex-1 line-through">Read the lab manual</span>
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-slate-300">Partner A</span>
-          </li>
-          <li className="flex items-center gap-3 text-slate-400">
-            <Check done />
-            <span className="flex-1 line-through">Build the circuit</span>
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-slate-300">Partner B</span>
-          </li>
-          <li className="flex items-center gap-3 text-slate-100">
-            <Check done={false} />
-            <span className="flex-1">Record measurements</span>
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-slate-300">Partner A</span>
-          </li>
-        </ul>
-
-        <div className="mt-5 flex items-center gap-2 rounded-lg bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
-          <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
-          Lab report due in 3 days
-        </div>
+        ))}
+        {AXIS_TICKS.map((t) => (
+          <span
+            key={t.label}
+            className={`absolute top-16 font-mono text-xs text-ink-faint ${t.at === 0 ? "" : "-translate-x-1/2"}`}
+            style={{ left: `${t.at}%` }}
+          >
+            {t.label}
+          </span>
+        ))}
       </div>
-    </div>
+      <figcaption className="mt-3 text-sm text-ink-faint">
+        Sample lab. Your deadlines get plotted the same way.
+      </figcaption>
+    </figure>
   );
 }
 
 export default function Home() {
   const router = useRouter();
+  const [tab, setTab] = useState<"new" | "join">("new");
   const [name, setName] = useState("");
   const [p1, setP1] = useState("");
   const [p2, setP2] = useState("");
@@ -93,8 +128,14 @@ export default function Home() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  function switchTab(next: "new" | "join") {
+    setTab(next);
+    setError("");
+  }
+
   async function createLab(e: React.FormEvent) {
     e.preventDefault();
+    setError("");
     if (!name.trim() || !p1.trim() || !p2.trim())
       return setError("Enter a lab name and both partner names.");
     setBusy(true);
@@ -103,149 +144,110 @@ export default function Home() {
       .from("labs")
       .insert({ code, name: name.trim(), partner1: p1.trim(), partner2: p2.trim() });
     setBusy(false);
-    if (error) return setError("Couldn't create the lab. Please try again.");
+    if (error) return setError("Couldn't create the lab. Try again.");
     router.push(`/lab/${code}`);
   }
 
   async function joinLab(e: React.FormEvent) {
     e.preventDefault();
+    setError("");
     const code = joinCode.trim().toUpperCase();
-    if (!code) return setError("Enter a lab code.");
+    if (code.length !== 6) return setError("Lab codes have six characters.");
+    setBusy(true);
     const { data } = await supabase.from("labs").select("code").eq("code", code).maybeSingle();
+    setBusy(false);
     if (!data) return setError("No lab found with that code.");
     router.push(`/lab/${code}`);
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-800 via-indigo-900 to-slate-800">
-      <div aria-hidden="true" className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-indigo-500/30 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-1/3 h-96 w-96 rounded-full bg-violet-500/20 blur-3xl" />
+    <div className="min-h-screen">
+      <header className="border-b border-line">
+        <div className="mx-auto flex max-w-5xl items-center gap-2 px-6 py-4">
+          <span aria-hidden="true" className="h-2 w-2 bg-copper" />
+          <span className="font-medium">LabBuddy</span>
+          <span className="font-mono text-xs text-ink-soft">2.0</span>
+        </div>
+      </header>
 
-      <main className="relative mx-auto max-w-5xl px-6 py-12">
-        <nav className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <svg
-              width="32"
-              height="32"
-              viewBox="0 0 32 32"
-              fill="none"
-              aria-hidden="true"
-              className="rounded-lg bg-white/10 p-1.5 text-indigo-200 ring-1 ring-white/15"
-            >
-              <path
-                d="M12 5h8M14 5v8.5L8 24a2 2 0 0 0 1.8 3h12.4A2 2 0 0 0 24 24l-6-10.5V5"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span className="text-lg font-semibold tracking-tight text-white">LabBuddy</span>
-          </div>
-          <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-xs text-slate-300">
-            Ontario Tech · Project Sprint
-          </span>
-        </nav>
-
-        <section className="mt-14 grid items-center gap-12 lg:grid-cols-2">
-          <header className="fade-up">
-            <p className="font-mono text-sm text-indigo-200">// for lab partners</p>
-            <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight text-white sm:text-5xl">
-              Lab reports,
-              <span className="bg-gradient-to-r from-indigo-200 to-violet-300 bg-clip-text text-transparent"> without the chaos.</span>
-            </h1>
-            <p className="mt-5 max-w-md text-lg leading-relaxed text-slate-300">
-              Pre-labs, partner tasks and deadlines in one shared dashboard. Built by students who were tired of
-              chasing group chats.
-            </p>
-            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300">
-              <li className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /> Live shared checklist
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /> Fair task split
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /> Deadline tracking
-              </li>
-            </ul>
-            <a
-              href="#start"
-              className="mt-8 inline-flex items-center gap-2 rounded-lg bg-indigo-400 px-5 py-2.5 font-medium text-slate-900 transition hover:bg-indigo-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            >
-              Get started <span aria-hidden="true">↓</span>
-            </a>
-          </header>
-
-          <div className="fade-up" style={{ animationDelay: "0.15s" }}><Preview /></div>
+      <main className="mx-auto grid max-w-5xl gap-14 px-6 py-14 lg:grid-cols-[1fr_26rem] lg:gap-20 lg:py-20">
+        <section className="fade-up">
+          <h1 className="text-4xl font-medium leading-[1.1] tracking-tight sm:text-5xl">
+            Who&apos;s doing what, and by when
+          </h1>
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-ink-soft">
+            Make a lab, send your partner the code. You both see the same checklist and the same deadlines.
+          </p>
+          <DeadlineAxis />
         </section>
 
-        {error && (
-          <p
-            role="alert"
-            className="mt-12 rounded-lg border border-red-400/40 bg-red-500/10 px-4 py-2.5 text-sm text-red-200"
-          >
-            {error}
+        <section className="fade-up self-start" style={{ animationDelay: "0.1s" }}>
+          <div className="rounded-panel border border-line bg-wash p-6">
+            <div role="tablist" className="flex gap-6 border-b border-line-strong">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "new"}
+                onClick={() => switchTab("new")}
+                className={`${tabBase} ${tab === "new" ? "border-copper font-medium text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}
+              >
+                New lab
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "join"}
+                onClick={() => switchTab("join")}
+                className={`${tabBase} ${tab === "join" ? "border-copper font-medium text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}
+              >
+                Join with code
+              </button>
+            </div>
+
+            {tab === "new" ? (
+              <form onSubmit={createLab} role="tabpanel" className="mt-6">
+                <div className="space-y-3">
+                  <label className={field}>
+                    Lab name
+                    <input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Circuits Lab 3" />
+                  </label>
+                  <label className={field}>
+                    Your name
+                    <input className={input} value={p1} onChange={(e) => setP1(e.target.value)} />
+                  </label>
+                  <label className={field}>
+                    Partner
+                    <input className={input} value={p2} onChange={(e) => setP2(e.target.value)} />
+                  </label>
+                </div>
+                <button disabled={busy} className={primary}>
+                  {busy ? "Creating…" : "Create lab"}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={joinLab} role="tabpanel" className="mt-6">
+                <p className="mb-3 text-sm text-ink-soft">Six characters from your partner</p>
+                <CodeInput value={joinCode} onChange={setJoinCode} />
+                <button disabled={busy} className={primary}>
+                  {busy ? "Joining…" : "Join lab"}
+                </button>
+              </form>
+            )}
+
+            {error && (
+              <p role="alert" className="mt-4 text-sm text-overdue">
+                {error}
+              </p>
+            )}
+          </div>
+          <p className="mt-4 text-sm text-ink-faint">
+            No account. Anyone with a lab&apos;s code can open it, so share it only with your partner.
           </p>
-        )}
-
-        <div id="start" className={`${error ? "mt-6" : "mt-16"} grid scroll-mt-8 gap-6 md:grid-cols-2`}>
-          <form onSubmit={createLab} className={`${card} fade-up`} style={{ animationDelay: "0.25s" }}>
-            <h2 className="text-lg font-semibold text-white">Start a new lab</h2>
-            <label className={label}>
-              Lab name
-              <input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Circuits Lab 3" />
-            </label>
-            <label className={label}>
-              Your name
-              <input className={input} value={p1} onChange={(e) => setP1(e.target.value)} />
-            </label>
-            <label className={label}>
-              Partner&apos;s name
-              <input className={input} value={p2} onChange={(e) => setP2(e.target.value)} />
-            </label>
-            <button
-              disabled={busy}
-              className="w-full rounded-lg bg-indigo-400 py-2.5 font-medium text-slate-900 transition hover:bg-indigo-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-indigo-900 disabled:opacity-50"
-            >
-              {busy ? "Creating..." : "Create lab"}
-            </button>
-          </form>
-
-          <form onSubmit={joinLab} className={`${card} fade-up`} style={{ animationDelay: "0.35s" }}>
-            <h2 className="text-lg font-semibold text-white">Join with a code</h2>
-            <p className="text-sm leading-relaxed text-slate-300">
-              Ask your partner for their 6-character lab code to open the same dashboard.
-            </p>
-            <label className={label}>
-              Lab code
-              <input
-                className={input + " font-mono text-lg uppercase tracking-[0.3em]"}
-                value={joinCode}
-                onChange={(e) => setJoinCode(e.target.value)}
-                maxLength={6}
-                placeholder="ABC123"
-              />
-            </label>
-            <button className="w-full rounded-lg border border-white/25 bg-white/5 py-2.5 font-medium text-white transition hover:border-indigo-200 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-indigo-900">
-              Join lab
-            </button>
-          </form>
-        </div>
-
-        <p className="mt-12 text-center font-mono text-xs text-slate-400">
-          Built by Clueless Commit · Ontario Tech University
-        </p>
+        </section>
       </main>
     </div>
   );
 }
 
-
-
-      
-
-  
-      
-         
-    
+ 
+       
