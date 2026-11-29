@@ -1,26 +1,25 @@
 "use client";
-// Deadline Tracker (Person A): add due dates and see Overdue / Due soon / On track badges.
+// Deadline Tracker (Person A): add due dates and see Overdue / Due soon / On track.
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { Lab, Deadline } from "@/lib/types";
 import { daysLeft, labelFor, statusFor, type DeadlineStatus } from "@/lib/deadlines";
 
-const BADGE: Record<DeadlineStatus, string> = {
-  overdue: "bg-red-500/15 text-red-200 ring-1 ring-red-400/30",
-  soon: "bg-amber-400/15 text-amber-200 ring-1 ring-amber-300/30",
-  ok: "bg-emerald-400/15 text-emerald-200 ring-1 ring-emerald-300/30",
+// v2.0: color only carries deadline status. Text and fill come from the tokens in globals.css
+const TEXT: Record<DeadlineStatus, string> = {
+  overdue: "text-overdue",
+  soon: "text-soon",
+  ok: "text-ok",
 };
 
-const EDGE: Record<DeadlineStatus, string> = {
-  overdue: "border-l-red-400",
-  soon: "border-l-amber-300",
-  ok: "border-l-emerald-400",
+const FILL: Record<DeadlineStatus, string> = {
+  overdue: "bg-overdue",
+  soon: "bg-soon",
+  ok: "bg-ok",
 };
-
-const card = "rounded-2xl border border-white/10 bg-white/[0.07] shadow-xl shadow-black/10 backdrop-blur";
 
 const field =
-  "rounded-lg border border-white/15 bg-white/10 px-3.5 py-2.5 text-white outline-none transition placeholder:text-slate-400 focus:border-indigo-300 focus:bg-white/15 focus:ring-2 focus:ring-indigo-300/30 [color-scheme:dark]";
+  "rounded-control border border-line-strong bg-paper px-3 py-2 text-ink placeholder:text-ink-faint";
 
 const prettyDate = (d: string) =>
   new Date(d + "T00:00:00").toLocaleDateString(undefined, {
@@ -28,6 +27,63 @@ const prettyDate = (d: string) =>
     month: "short",
     day: "numeric",
   });
+
+// v2.0: plots every deadline on a day axis. Today is the copper line.
+function DeadlineAxis({ items }: { items: Deadline[] }) {
+  const days = items.map((d) => daysLeft(d.due_date));
+  let lo = Math.min(0, ...days) - 2;
+  let hi = Math.max(0, ...days) + 2;
+  if (hi - lo < 8) {
+    const mid = (hi + lo) / 2;
+    lo = mid - 4;
+    hi = mid + 4;
+  }
+  const pos = (n: number) => ((n - lo) / (hi - lo)) * 100;
+  const step = Math.max(1, Math.ceil((hi - lo) / 14));
+  const ticks: number[] = [];
+  for (let n = Math.ceil(lo); n <= Math.floor(hi); n += step) ticks.push(n);
+
+  return (
+    <figure aria-hidden="true">
+      <div className="relative mx-10 h-24">
+        <div className="absolute top-0 h-11 border-l-[1.5px] border-copper" style={{ left: `${pos(0)}%` }} />
+        <span
+          className="absolute -top-0.5 translate-x-1.5 font-mono text-xs text-copper"
+          style={{ left: `${pos(0)}%` }}
+        >
+          today
+        </span>
+        <div className="absolute inset-x-0 top-[30px] border-t border-line-strong" />
+        {ticks.map((n) => (
+          <div key={n} className="absolute top-[27px] h-1.5 border-l border-line-strong" style={{ left: `${pos(n)}%` }} />
+        ))}
+        {items.map((d, i) => {
+          const n = days[i];
+          const status = statusFor(n);
+          return (
+            <div key={d.id}>
+              <div
+                className={`absolute top-[25px] h-2.5 w-2.5 -translate-x-1/2 ${FILL[status]}`}
+                style={{ left: `${pos(n)}%` }}
+              />
+              <span
+                className={`absolute max-w-[7rem] -translate-x-1/2 truncate font-mono text-xs text-ink-soft ${
+                  i % 2 === 0 ? "top-11" : "top-[4.25rem]"
+                }`}
+                style={{ left: `${pos(n)}%` }}
+              >
+                {d.title}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <figcaption className="mt-1 text-xs text-ink-faint">
+        {step === 1 ? "Each tick is one day." : `Each tick is ${step} days.`}
+      </figcaption>
+    </figure>
+  );
+}
 
 export default function Deadlines({ lab }: { lab: Lab }) {
   const [items, setItems] = useState<Deadline[]>([]);
@@ -81,17 +137,18 @@ export default function Deadlines({ lab }: { lab: Lab }) {
   return (
     <div className="space-y-6">
       {items.length > 0 && (
-        <div className="flex flex-wrap gap-2 text-sm font-medium">
-          <span className={`rounded-full px-3 py-1 ${BADGE.overdue}`}>{overdueCount} overdue</span>
-          <span className={`rounded-full px-3 py-1 ${BADGE.soon}`}>{soonCount} due soon</span>
-          <span className={`rounded-full px-3 py-1 ${BADGE.ok}`}>
-            {items.length - overdueCount - soonCount} on track
-          </span>
-        </div>
+        <>
+          <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+            <span className="text-overdue">{overdueCount} overdue</span>
+            <span className="text-soon">{soonCount} due soon</span>
+            <span className="text-ok">{items.length - overdueCount - soonCount} on track</span>
+          </p>
+          <DeadlineAxis items={items} />
+        </>
       )}
 
       {error && (
-        <p role="alert" className="rounded-lg border border-red-400/40 bg-red-500/10 px-4 py-2.5 text-sm text-red-200">
+        <p role="alert" className="text-sm text-overdue">
           {error}
         </p>
       )}
@@ -111,48 +168,48 @@ export default function Deadlines({ lab }: { lab: Lab }) {
           aria-label="Due date"
           className={field}
         />
-        <button className="rounded-lg bg-indigo-400 px-5 py-2.5 font-medium text-slate-900 transition hover:bg-indigo-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-indigo-900">
-          Add
+        <button className="rounded-control bg-copper px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-copper-dark">
+          Add deadline
         </button>
       </form>
 
-      {loading && <p className="text-sm text-slate-400">Loading...</p>}
+      {loading && <p className="text-sm text-ink-faint">Loading deadlines…</p>}
       {!loading && items.length === 0 && (
-        <p className="rounded-lg border border-dashed border-white/15 px-4 py-5 text-center text-sm text-slate-400">
-          No deadlines yet. Add your pre-lab and report due dates above.
+        <p className="border-y border-line py-6 text-sm text-ink-faint">
+          Nothing due yet. Add your pre-lab and report dates above.
         </p>
       )}
 
-      <ul className="space-y-2">
-        {items.map((d) => {
-          const days = daysLeft(d.due_date);
-          const status = statusFor(days);
-          return (
-            <li
-              key={d.id}
-              className={`${card} flex items-center gap-3 border-l-4 px-4 py-3 ${EDGE[status]}`}
-            >
-              <div className="flex-1">
-                <p className="font-medium text-white">{d.title}</p>
-                <p className="text-sm text-slate-400">{prettyDate(d.due_date)}</p>
-              </div>
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${BADGE[status]}`}>
-                {labelFor(days)}
-              </span>
-              <button
-                onClick={() => remove(d.id)}
-                aria-label={`Delete ${d.title}`}
-                className="rounded-md px-1.5 text-slate-500 transition hover:bg-red-500/10 hover:text-red-300 focus-visible:text-red-300"
+      {items.length > 0 && (
+        <ul className="divide-y divide-line border-y border-line">
+          {items.map((d) => {
+            const days = daysLeft(d.due_date);
+            const status = statusFor(days);
+            return (
+              <li
+                key={d.id}
+                className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-0.5 py-3 sm:grid-cols-[1fr_8rem_9rem_auto]"
               >
-                ✕
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+                <p className="font-medium">{d.title}</p>
+                <button
+                  onClick={() => remove(d.id)}
+                  aria-label={`Remove ${d.title}`}
+                  className="row-span-2 text-sm text-ink-soft underline-offset-4 hover:text-overdue hover:underline sm:order-last sm:row-span-1"
+                >
+                  Remove
+                </button>
+                <p className="font-mono text-sm text-ink-soft">{prettyDate(d.due_date)}</p>
+                <p className={`text-sm ${TEXT[status]}`}>{labelFor(days)}</p>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }
+
+    
 
 
  
