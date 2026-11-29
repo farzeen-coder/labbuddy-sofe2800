@@ -1,9 +1,11 @@
 "use client";
-// Lab dashboard: loads the lab by its code and shows three tabs.
+
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { rememberLab } from "@/lib/auth";
+import AccountBar from "@/components/AccountBar";
 import type { Lab } from "@/lib/types";
 import Checklist from "@/components/Checklist";
 import Partners from "@/components/Partners";
@@ -59,7 +61,11 @@ export default function LabPage() {
       .select("*")
       .eq("code", code.toUpperCase())
       .maybeSingle()
-      .then(({ data }) => (data ? setLab(data) : setError("Lab not found. Check the code.")));
+      .then(({ data }) => {
+        if (!data) return setError("Lab not found. Check the code.");
+        setLab(data);
+        rememberLab(data.id);
+      });
   }, [code]);
 
   async function copyCode() {
@@ -69,7 +75,6 @@ export default function LabPage() {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      // Clipboard can be blocked; the code is still visible on screen.
     }
   }
 
@@ -93,7 +98,10 @@ export default function LabPage() {
 
   return (
     <Shell>
-      <Brand />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Brand />
+        <AccountBar />
+      </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight text-white">{lab.name}</h1>
