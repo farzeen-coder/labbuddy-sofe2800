@@ -12,14 +12,6 @@ type Entry = {
   percent: number;
 };
 
-// v2.0: shared styles use the tokens from globals.css
-const field =
-  "mt-1.5 w-full rounded-control border border-line-strong bg-paper px-3 py-2 text-ink placeholder:text-ink-faint";
-
-const labelCls = "block text-sm text-ink-soft";
-
-const errorCls = "mt-4 text-sm text-overdue";
-
 // Returns a finite number, or null when the text is empty or not a number.
 function parse(text: string): number | null {
   const t = text.trim();
@@ -28,7 +20,6 @@ function parse(text: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-// v2.0: same bands as v1.0 (5% and 10%). Color is text only, no pill.
 function quality(percent: number) {
   if (percent <= 5) return { text: "Close agreement", cls: "text-ok" };
   if (percent <= 10) return { text: "Moderate difference", cls: "text-soon" };
@@ -85,66 +76,72 @@ export default function PercentError() {
   const avg = history.length ? history.reduce((s, h) => s + h.percent, 0) / history.length : null;
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <section>
-        <h2 className="text-lg font-medium">Percent error</h2>
+        <h2 className="text-lg font-bold">Percent error</h2>
         <p className="mt-1 text-sm text-ink-soft">
           How far is your measured value from the accepted value?
         </p>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <label className={labelCls}>
-            Measured value
+          <div>
+            <label htmlFor="pe-measured" className="field-label">Measured value</label>
             <input
-              className={`${field} font-mono`}
+              id="pe-measured"
+              className="input font-mono"
               inputMode="decimal"
               value={measured}
               onChange={(e) => setMeasured(e.target.value)}
-              placeholder="9.62"
+              placeholder="e.g. 9.62"
               aria-invalid={invalidM}
             />
-          </label>
-          <label className={labelCls}>
-            Accepted value
+          </div>
+          <div>
+            <label htmlFor="pe-accepted" className="field-label">Accepted value</label>
             <input
-              className={`${field} font-mono`}
+              id="pe-accepted"
+              className="input font-mono"
               inputMode="decimal"
               value={accepted}
               onChange={(e) => setAccepted(e.target.value)}
-              placeholder="9.81"
+              placeholder="e.g. 9.81"
               aria-invalid={invalidA || zeroAccepted}
             />
-          </label>
-          <label className={labelCls}>
-            Unit <span className="text-ink-faint">(optional)</span>
-            <input className={field} value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="m/s²" />
-          </label>
-          <label className={labelCls}>
-            Label <span className="text-ink-faint">(optional)</span>
-            <input className={field} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Trial 1" />
-          </label>
+          </div>
+          <div>
+            <label htmlFor="pe-unit" className="field-label">
+              Unit <span className="font-normal text-ink-faint">(optional)</span>
+            </label>
+            <input id="pe-unit" className="input" value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="e.g. m/s²" />
+          </div>
+          <div>
+            <label htmlFor="pe-label" className="field-label">
+              Label <span className="font-normal text-ink-faint">(optional)</span>
+            </label>
+            <input id="pe-label" className="input" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Trial 1" />
+          </div>
         </div>
 
         {(invalidM || invalidA) && (
-          <p role="alert" className={errorCls}>
+          <p role="alert" className="mt-4 text-sm font-medium text-overdue">
             Enter numbers only, like 9.81 or 3e-4.
           </p>
         )}
         {zeroAccepted && !invalidA && (
-          <p role="alert" className={errorCls}>
+          <p role="alert" className="mt-4 text-sm font-medium text-overdue">
             The accepted value can&apos;t be zero, because percent error divides by it.
           </p>
         )}
 
-        <div className="mt-6 rounded-panel border border-line bg-wash p-5" aria-live="polite">
+        <div className="mt-5 rounded-card border border-line bg-page p-5" aria-live="polite">
           {m !== null && a !== null && percent !== null && q ? (
             <>
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <p className="text-sm text-ink-soft">Percent error</p>
-                  <p className="mt-0.5 font-mono text-4xl tracking-tight">{percent.toFixed(2)}%</p>
+                  <p className="mt-0.5 font-mono text-4xl font-bold tracking-tight">{percent.toFixed(2)}%</p>
                 </div>
-                <p className={`text-sm font-medium ${q.cls}`}>{q.text}</p>
+                <p className={`text-sm font-semibold ${q.cls}`}>{q.text}</p>
               </div>
               <p className="mt-4 font-mono text-sm leading-relaxed text-ink-soft">
                 |{fmt(m)} − {fmt(a)}| ÷ |{fmt(a)}| × 100 = {percent.toFixed(2)}%
@@ -165,17 +162,10 @@ export default function PercentError() {
         </div>
 
         <div className="mt-5 flex flex-wrap gap-2">
-          <button
-            onClick={save}
-            disabled={!ready}
-            className="rounded-control bg-copper px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-copper-dark disabled:opacity-40"
-          >
+          <button onClick={save} disabled={!ready} className="btn-primary">
             Save to history
           </button>
-          <button
-            onClick={clearAll}
-            className="rounded-control border border-line-strong px-5 py-2 text-sm transition-colors hover:bg-wash"
-          >
+          <button onClick={clearAll} className="btn-outline">
             Clear
           </button>
         </div>
@@ -184,32 +174,29 @@ export default function PercentError() {
       {history.length > 0 && (
         <section>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-medium">History</h2>
+            <h2 className="font-bold">History</h2>
             <div className="flex items-center gap-4">
               {avg !== null && history.length > 1 && (
                 <span className="font-mono text-sm text-ink-soft">Average {avg.toFixed(2)}%</span>
               )}
-              <button
-                onClick={() => setHistory([])}
-                className="text-sm text-ink-soft underline underline-offset-4 hover:text-ink"
-              >
+              <button onClick={() => setHistory([])} className="link-btn">
                 Clear history
               </button>
             </div>
           </div>
-          <ul className="mt-3 divide-y divide-line border-y border-line">
+          <ul className="mt-2 divide-y divide-line">
             {history.map((h) => {
               const hq = quality(h.percent);
               return (
-                <li key={h.id} className="flex flex-wrap items-center gap-3 py-3">
+                <li key={h.id} className="flex flex-wrap items-center gap-3 py-2.5">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{h.label}</span>
-                    <span className="block font-mono text-sm text-ink-soft">
+                    <span className="block truncate text-sm font-medium">{h.label}</span>
+                    <span className="block font-mono text-xs text-ink-soft">
                       {fmt(h.measured)} vs {fmt(h.accepted)}
                       {h.unit ? ` ${h.unit}` : ""}
                     </span>
                   </span>
-                  <span className={`font-mono text-sm ${hq.cls}`}>{h.percent.toFixed(2)}%</span>
+                  <span className={`font-mono text-sm font-bold ${hq.cls}`}>{h.percent.toFixed(2)}%</span>
                 </li>
               );
             })}
@@ -220,3 +207,10 @@ export default function PercentError() {
     </div>
   );
 }
+ 
+
+ 
+
+  
+     
+        
