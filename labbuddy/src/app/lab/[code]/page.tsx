@@ -11,8 +11,9 @@ import Checklist from "@/components/Checklist";
 import Partners from "@/components/Partners";
 import Deadlines from "@/components/Deadlines";
 import PercentError from "@/components/PercentError";
+import FilesTab from "@/components/FilesTab";
 
-const TABS = ["Checklist", "Partners", "Deadlines", "Percent error"] as const;
+const TABS = ["Checklist", "Partners", "Deadlines", "Percent error", "Files"] as const;
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
@@ -140,6 +141,7 @@ export default function LabPage() {
         {tab === "Partners" && <Partners lab={lab} />}
         {tab === "Deadlines" && <Deadlines lab={lab} />}
         {tab === "Percent error" && <PercentError />}
+        {tab === "Files" && <FilesTab lab={lab} />}
       </div>
     </Shell>
   );
