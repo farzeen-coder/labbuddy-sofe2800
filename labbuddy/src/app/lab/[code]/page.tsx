@@ -1,5 +1,4 @@
-
-      "use client";
+"use client";
 // Lab dashboard: loads the lab by its code and shows four tabs.
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
@@ -13,20 +12,17 @@ import PercentError from "@/components/PercentError";
 
 const TABS = ["Checklist", "Partners", "Deadlines", "Percent error"] as const;
 
-// v2.0: plain white shell with the same header as the landing page
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen">
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-3xl items-center px-4 py-4">
-          <Link href="/" className="flex items-center gap-2">
-            <span aria-hidden="true" className="h-2 w-2 bg-copper" />
-            <span className="font-medium">LabBuddy</span>
-            <span className="font-mono text-xs text-ink-soft">2.0</span>
+      <header className="app-header">
+        <div className="mx-auto max-w-4xl px-6 py-4">
+          <Link href="/" className="text-xl font-bold tracking-tight">
+            LabBuddy <span className="font-normal opacity-80">2.0</span>
           </Link>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl px-4 py-10">{children}</main>
+      <main className="mx-auto max-w-4xl px-6 py-8">{children}</main>
     </div>
   );
 }
@@ -61,10 +57,10 @@ export default function LabPage() {
   if (error)
     return (
       <Shell>
-        <p role="alert" className="text-overdue">
+        <p role="alert" className="font-medium text-overdue">
           {error}
         </p>
-        <Link href="/" className="mt-3 inline-block text-sm text-copper underline underline-offset-4 hover:text-copper-dark">
+        <Link href="/" className="mt-3 inline-block text-sm font-semibold text-blue underline underline-offset-2">
           Back to start
         </Link>
       </Shell>
@@ -72,46 +68,45 @@ export default function LabPage() {
   if (!lab)
     return (
       <Shell>
-        <p className="py-12 text-ink-faint">Loading lab…</p>
+        <p className="py-12 text-ink-soft">Loading lab…</p>
       </Shell>
     );
 
   return (
     <Shell>
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-medium tracking-tight">{lab.name}</h1>
-          <p className="mt-1 text-sm text-ink-soft">
+          <h1 className="text-4xl font-extrabold tracking-tight">{lab.name}</h1>
+          <p className="mt-1 text-ink-soft">
             {lab.partner1} and {lab.partner2}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-ink-faint">Lab code</span>
-          <span className="rounded-control border border-line-strong px-2.5 py-1 font-mono text-sm tracking-widest">
+        <div className="text-right">
+          <p className="text-xs text-ink-soft">Lab code</p>
+          <p className="mt-1 rounded-control bg-code px-4 py-2 font-mono text-xl font-bold tracking-[0.2em] text-white">
             {lab.code}
-          </span>
+          </p>
           <button
             onClick={copyCode}
             aria-label={`Copy lab code ${lab.code}`}
-            className="rounded-control border border-line-strong px-3 py-1 text-sm transition-colors hover:bg-wash"
+            className="mt-1.5 text-sm font-semibold text-blue underline underline-offset-2"
           >
-            {copied ? "Copied" : "Copy"}
+            {copied ? "Copied" : "Copy code"}
           </button>
         </div>
       </div>
 
-      {/* v2.0: underlined tabs replace the v1.0 pill group */}
-      <div role="tablist" className="mt-8 flex gap-6 overflow-x-auto border-b border-line-strong">
+      <div role="tablist" className="mt-6 flex flex-wrap gap-2">
         {TABS.map((t) => (
           <button
             key={t}
             role="tab"
             aria-selected={tab === t}
             onClick={() => setTab(t)}
-            className={`-mb-px whitespace-nowrap border-b-2 pb-2.5 text-sm transition-colors ${
+            className={`rounded-control border px-4 py-2 text-sm font-semibold transition-colors ${
               tab === t
-                ? "border-copper font-medium text-ink"
-                : "border-transparent text-ink-soft hover:text-ink"
+                ? "border-navy bg-navy text-white"
+                : "border-line-strong bg-card text-ink-soft hover:text-ink"
             }`}
           >
             {t}
@@ -119,7 +114,7 @@ export default function LabPage() {
         ))}
       </div>
 
-      <div key={tab} role="tabpanel" className="fade-up mt-6">
+      <div key={tab} role="tabpanel" className="card fade-up mt-4">
         {tab === "Checklist" && <Checklist lab={lab} />}
         {tab === "Partners" && <Partners lab={lab} />}
         {tab === "Deadlines" && <Deadlines lab={lab} />}
@@ -128,5 +123,4 @@ export default function LabPage() {
     </Shell>
   );
 }
-     
    
