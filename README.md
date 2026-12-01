@@ -77,8 +77,10 @@ A student creates a lab, enters both partners' names, and gets a 6-character cod
 - Set up the Vercel deployment, so every merge to `main` goes live automatically
 - His v1 work (database, dashboard, Deadlines tab) carries over. [Add anything else he built for v2.]
 
-**Fadill: Login**
-- Added user login. [Add details: sign-up method, how labs are tied to users.]
+**Fadil: User Login & Multi-Lab Dashboard**
+- Added a log in button to every page.
+- Added a user login page with Log in and Sign up.
+- Added a lab page listing the student's labs, with progress bars, a join box, and a remove button.
 
 **Sameer: Export**
 - Built the export feature. [Add details: what gets exported and in what format.]
