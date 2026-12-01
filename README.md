@@ -75,15 +75,20 @@ A student creates a lab, enters both partners' names, and gets a 6-character cod
 **Farzeen Farooq: Repo & deployment**
 - Duplicated the v1 repository to start v2, and owns the v2 repo
 - Set up the Vercel deployment, so every merge to `main` goes live automatically
-- His v1 work (database, dashboard, Deadlines tab) carries over. [Add anything else he built for v2.]
+- His v1 work (database, dashboard, Deadlines tab) carries over.
+ - Merged everyone's v2 features into the redesign: resolved the merge conflicts, restyled the Log in, My Labs and Files screens to match the new design, and fixed the invisible "Add deadline" button
+- Set up the Supabase tables and storage for the login and file features, and reviewed and merged the team's pull requests
 
 **Fadil: User Login & Multi-Lab Dashboard**
 - Added a log in button to every page.
 - Added a user login page with Log in and Sign up.
 - Added a lab page listing the student's labs, with progress bars, a join box, and a remove button.
 
-**Sameer: Export**
-- Built the export feature. [Add details: what gets exported and in what format.]
+**Sameer: File Uploads & Report Export**
+- Added a Files tab to every lab: upload lab files (PDF, images, Word, Excel, PowerPoint, CSV, text) up to 10 MB, stored in Supabase Storage, with download and delete.
+- Validates files before uploading (allowed type, not empty, 10 MB limit) and shows clear error messages; storage file names are cleaned so spaces or special characters can't break the path.
+- Built the lab report export: one click downloads the whole lab (name, code, partners, progress, every task with its section, owner and status, deadlines with their status, and the file list) as **JSON** or **XML**.
+- XML special characters (`&`, `<`, `>`, quotes) are escaped so the file is always valid; the logic lives in `src/lib/files.ts` and `src/lib/exportLab.ts`.
 
 **Yumna**
 - v1 features carried over into v2 and the ai-slop original design was redesigned into a more simpler and cleaner version.
