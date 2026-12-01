@@ -1,83 +1,149 @@
-# 🧪 LabBuddy
+# LabBuddy 🧪
 
-**Pre-labs, partner tasks, and deadlines, all in one place.**
+**One lab code. One shared screen. No more "wait, who was doing the pre-lab?"**
 
-🔗 **Live demo:** https://project-sprint-lab-report-buddy-raj.vercel.app/
+LabBuddy is a shared dashboard for lab partners. Engineering and CS students do most labs in pairs, but tracking the work ends up scattered across group chats and memory. Tasks get dropped, one partner quietly does most of the work, and deadlines slip. LabBuddy puts one lab on one shared screen: the same checklist, the same fair task split, and the same deadlines for both partners.
 
+| | Version 1 | Version 2 |
+|---|---|---|
+| **Live site** | [project-sprint-lab-report-buddy-raj.vercel.app](https://project-sprint-lab-report-buddy-raj.vercel.app) | [labbuddy-sofe2800.vercel.app](https://labbuddy-sofe2800.vercel.app/) |
+| **Source** | [yumnasiddqui/Project-Sprint-LabReport-Buddy](https://github.com/yumnasiddqui/Project-Sprint-LabReport-Buddy) | [farzeen-coder/labbuddy-sofe2800](https://github.com/farzeen-coder/labbuddy-sofe2800) |
+| **Built for** | GDG x CS Project Sprint | SOFE 2800, Ontario Tech University |
 
+---
 
-## Why we built this
+## Version 1 vs Version 2
 
-Anyone who's done an engineering lab knows the chaos: the pre-lab is in one tab, your partner's half of the report is in a group chat, and the due date is somewhere in an email from three weeks ago. We kept losing track of who was doing what, so we built the tool we wished we had.
+| | **Version 1** | **Version 2** |
+|---|---|---|
+| **Purpose** | Two-week sprint build, our first project together | Course project that extends v1 into a fuller product |
+| **Team** | Farzeen, Yumna, Jubaida | Farzeen, Yumna, Jubaida + Fadeel, Sameer |
+| **Repo & deployment** | Yumna owns the repo and the Vercel deployment | Farzeen duplicated the v1 repo, owns the v2 repo, and set up the Vercel deployment |
+| **Access** | Lab code only. No accounts, joining takes one step | ✅ **Login added**, plus the lab code |
+| **Checklist** | ✅ Pre-lab / Post-lab tasks with progress bars | ✅ Carried over |
+| **Partners + auto-split** | ✅ | ✅ Carried over |
+| **Deadlines tracker** | ✅ Color-coded status | ✅ Carried over |
+| **Percent error calculator** | ✅ | ✅ Carried over |
+| **Export** | ❌ | ✅ **Added** [what gets exported, in what format] |
+| **Design** | Redesigned by Yumna from a generic first look | ✅ Carried over |
+| **Live sync** | Tabs re-read the database every 5 seconds | ✅ Carried over |
 
-LabBuddy gives you and your lab partner one shared space. Create a lab, send your partner a short code, and you're both looking at the same checklist, the same split of work, and the same deadlines.
+**In short:** v1 proved the idea. Two partners, one code, one shared screen. v2 makes it something you'd actually keep using: your own login, and a way to take your lab data out and into your report.
 
-## What it does
+---
 
-- **Checklist:** break a lab into pre-lab and post-lab tasks and watch the progress bar fill up as you tick them off.
-- **Partners:** see how much each person has finished, assign tasks, or hit *Auto-split* to divide the unassigned ones fairly.
-- **Deadlines:** add pre-lab and report due dates so nothing sneaks up on you.
-- **Join with a code:** no accounts to set up. Share a code and your partner is in.
+## How it works
 
+A student creates a lab, enters both partners' names, and gets a 6-character code. The partner enters that code and both see the same data from then on.
 
-## Built with
+**Try v1:** use the demo lab code `YWDLZJ` ("circuits lab 3").
 
-- [Next.js](https://nextjs.org/) 16 (App Router) and React 19
-- [TypeScript](https://www.typescriptlang.org/)
-- [Tailwind CSS](https://tailwindcss.com/) 4
-- [Supabase](https://supabase.com/) for shared data between partners
-- Deployed on [Vercel](https://vercel.com/)
+### What's in a lab
+
+| Tab | What you can do |
+|---|---|
+| **Checklist** | Add Pre-lab and Post-lab tasks, tick them off, delete them, and watch overall and per-section progress |
+| **Partners** | See a progress card for each partner, assign tasks from a dropdown, and press **Auto-split** to share unassigned tasks evenly |
+| **Deadlines** | Add due dates with color-coded status: red is overdue, yellow is due within 2 days, green is on track |
+| **Percent error** | Enter a measured and an accepted value to get the percent error, rated close (≤5%), moderate (≤10%), or a large difference. Results can be saved while writing up the lab |
+
+**Accessibility:** every form field has a label, progress bars announce their percentage to screen readers, errors are announced as alerts, the layout works on phones, and animations respect reduced-motion settings.
+
+---
+
+## Who made what
+
+### Version 1
+
+**Farzeen Farooq: Setup lead**
+- Project setup, the Supabase database (`labs`, `tasks`, `deadlines`), the home page, and the lab dashboard
+- **Deadlines tab**, with the day-counting logic in `deadlines.ts` (PR #1)
+- Wrote the project progress report
+
+**Yumna Siddiqui: Deployment lead & design**
+- Owns the repository and set up the Vercel deployment, so every merge to `main` goes live automatically
+- **Checklist tab**, with the progress logic in `progress.ts` (PR #3)
+- **Percent error calculator**
+- **Redesigned the whole look of the app.** The first design was generic and templated, so she gave it a cohesive identity: the dark theme, restyled components, and polished details like the fade-in animations
+
+**Jubaida Khatun: Collaboration features**
+- **Partners tab**: progress cards and task assignment from a dropdown (PR #2)
+- **Auto-split algorithm** in `autoSplit.ts`, which shares unassigned tasks evenly without moving finished or already-assigned work
+
+### Version 2
+
+**Farzeen Farooq: Repo & deployment**
+- Duplicated the v1 repository to start v2, and owns the v2 repo
+- Set up the Vercel deployment, so every merge to `main` goes live automatically
+- His v1 work (database, dashboard, Deadlines tab) carries over. [Add anything else he built for v2.]
+
+**Fadeel: Login**
+- Added user login. [Add details: sign-up method, how labs are tied to users.]
+
+**Sameer: Export**
+- Built the export feature. [Add details: what gets exported and in what format.]
+
+**Yumna and Jubaida**
+- Their v1 features carry over into v2, including Yumna's redesign. [Add anything they changed or built for v2.]
+
+---
+
+## How it's built
+
+| Layer | Technology | Why |
+|---|---|---|
+| Frontend | Next.js (React) + TypeScript | Built-in routing, and TypeScript catches mistakes before users do |
+| Styling | Tailwind CSS | Fast, consistent, responsive |
+| Database | Supabase (PostgreSQL) | A real shared database both partners can read and write |
+| Hosting | Vercel | Every merge to `main` goes live in about a minute |
+
+**Data model.** Three tables: `labs` (name, code, partners), `tasks` (title, Pre-lab/Post-lab, assignee, done), and `deadlines` (title, due date). Tasks and deadlines are deleted along with their lab.
+
+**Code structure.** Each tab is its own component (`Checklist`, `Partners`, `Deadlines`, `PercentError`), so we could build in parallel without overwriting each other. The rules behind each feature live in `src/lib/` (`progress.ts`, `autoSplit.ts`, `deadlines.ts`), which keeps them small and easy to test.
+
+---
+
+## Things we're proud of
+
+**Fair auto-split.** Each unassigned, unfinished task goes to whichever partner has fewer open tasks, one at a time. Finished or already-assigned work never moves, and ties go to the first partner. With 2 open tasks vs 0 and 3 unassigned, the tasks go Partner 2, Partner 2, Partner 1, ending at 3 and 2.
+
+**Deadline status that makes sense.** Status comes from whole days between today and the due date, counted from midnight, so something due today never turns "overdue" in the afternoon.
+
+**Progress that can't break.** Ticked tasks divided by total tasks, rounded to a whole percent. An empty lab shows 0% instead of crashing on a divide-by-zero.
+
+**Instant, honest feedback.** Ticking or assigning a task updates the screen immediately, then saves. If the save fails, the tab reloads the real data and shows an error, so the screen never drifts out of step with what's stored.
+
+**Staying in sync.** Each tab re-reads the database every 5 seconds, so a partner on another laptop sees changes within moments.
+
+---
+
+## How we worked
+
+- **Clear ownership.** Each person owned one tab and one logic file.
+- **Shared foundation first.** The skeleton had a placeholder file for every feature, so everyone only replaced their own.
+- **Branches and pull requests.** Every feature lived on its own branch and merged through a PR with a written description.
+- **Peer review.** Nobody merged their own PR. Farzeen's was merged by Yumna, Jubaida's by Farzeen, and Yumna's by Jubaida.
+- **Continuous deployment.** Every merge triggered a Vercel build, so the live site always matched `main`.
+- **Testing.** Each feature was tested against a shared demo lab before its PR was opened.
+
+---
 
 ## Run it locally
 
-You'll need [Node.js](https://nodejs.org/) 20 or newer.
-
 ```bash
-git clone https://github.com/yumnasiddqui/Project-Sprint-Lab-Report-Buddy.git
-cd Project-Sprint-Lab-Report-Buddy/labbuddy
+git clone https://github.com/farzeen-coder/labbuddy-sofe2800.git
+cd labbuddy-sofe2800
 npm install
-```
-
-Create a file called `.env.local` inside the `labbuddy` folder with your Supabase project details:
-
-```
-NEXT_PUBLIC_SUPABASE_URL=your-project-url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-```
-
-Then start it up:
-
-```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and you're good to go.
+Open http://localhost:3000. You'll need your own Supabase project in `.env.local`:
 
-## The team: Clueless Commit
+```
+NEXT_PUBLIC_SUPABASE_URL=your-url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-key
+```
 
-We're students at Ontario Tech University, and this was our GDG x CS Project Sprint project.
+---
 
-| Name |         | What they worked on |
-
-| Yumna Siddiqui | Repository owner, Vercel deployment,
-                  Checklist tab , %Error Tab + Last minute design modifications |
-| Jubaida Khatun | Partners tab and the auto-split algorithm |
-| Farzeen Farooq | Project setup, database, home page and
-                  dashboard, Deadlines tab + Last minute changes |
-
-## What we learned
-
-LabBuddy was our first real project. None of us had built a full web app before, so a lot of this sprint was figuring things out as we went: setting up Next.js, connecting a database, working in separate branches, and merging pull requests without breaking each other's code.
-
-We had big plans, including graphs for lab data and reminder notifications when a deadline is close. Then midterms hit and our schedules got brutal, so we focused on what makes the biggest difference day to day: a shared checklist, a fair split of work between partners, and deadlines in one place.
-
-If we did it again, we'd plan a smaller first version earlier and agree on roles from day one. The biggest thing we learned is that a small app that works beats a big idea that doesn't, and that building together teaches you more than building alone.
-
-## What's next
-
-The features we didn't get to are the ones we're most excited about:
-
-- Graphs for lab data
-- Reminders when a deadline is approaching
-- Sharing course resources (manuals, code, CAD files) inside each lab
-- Accounts so your labs follow you across devices
+Built at Ontario Tech University by **Farzeen Farooq, Yumna Siddiqui, Jubaida Khatun, Fadeel, and Sameer**. Thanks for checking it out! 💙
