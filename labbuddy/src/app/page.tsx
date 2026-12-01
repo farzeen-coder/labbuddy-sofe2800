@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import AccountBar from "@/components/AccountBar";
 
 // No 0/O or 1/I so codes are easy to read out loud to your partner.
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -49,14 +50,17 @@ export default function Home() {
     <div className="min-h-screen">
       <header className="app-header">
         <div className="mx-auto max-w-4xl px-6 py-7">
-          <h1 className="text-2xl font-bold tracking-tight">
-            LabBuddy <span className="font-normal opacity-80">2.0</span>
-          </h1>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-2xl font-bold tracking-tight">
+              LabBuddy <span className="font-normal opacity-80">2.0</span>
+            </h1>
+            <AccountBar />
+          </div>
           <p className="mt-3 font-medium">A shared to-do list for lab partners.</p>
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-4xl gap-6 px-6 py-8 md:grid-cols-[1.35fr_1fr] md:items-start">
+      <main id="start" className="mx-auto grid max-w-4xl gap-6 px-6 py-8 md:grid-cols-[1.35fr_1fr] md:items-start">
         {error && (
           <p role="alert" className="text-sm font-medium text-overdue md:col-span-2">
             {error}
@@ -115,6 +119,3 @@ export default function Home() {
     </div>
   );
 }
-
- 
-       

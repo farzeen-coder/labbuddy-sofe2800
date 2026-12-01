@@ -19,7 +19,7 @@ const FILL: Record<DeadlineStatus, string> = {
 };
 
 const field =
-  "rounded-control border border-line-strong bg-paper px-3 py-2 text-ink placeholder:text-ink-faint";
+  "rounded-control border border-line-strong bg-card px-3 py-2 text-ink placeholder:text-ink-faint";
 
 const prettyDate = (d: string) =>
   new Date(d + "T00:00:00").toLocaleDateString(undefined, {
@@ -28,7 +28,7 @@ const prettyDate = (d: string) =>
     day: "numeric",
   });
 
-// v2.0: plots every deadline on a day axis. Today is the copper line.
+// v2.0: plots every deadline on a day axis. Today is the blue line.
 function DeadlineAxis({ items }: { items: Deadline[] }) {
   const days = items.map((d) => daysLeft(d.due_date));
   let lo = Math.min(0, ...days) - 2;
@@ -46,9 +46,9 @@ function DeadlineAxis({ items }: { items: Deadline[] }) {
   return (
     <figure aria-hidden="true">
       <div className="relative mx-10 h-24">
-        <div className="absolute top-0 h-11 border-l-[1.5px] border-copper" style={{ left: `${pos(0)}%` }} />
+        <div className="absolute top-0 h-11 border-l-[1.5px] border-blue" style={{ left: `${pos(0)}%` }} />
         <span
-          className="absolute -top-0.5 translate-x-1.5 font-mono text-xs text-copper"
+          className="absolute -top-0.5 translate-x-1.5 font-mono text-xs text-blue"
           style={{ left: `${pos(0)}%` }}
         >
           today
@@ -168,7 +168,7 @@ export default function Deadlines({ lab }: { lab: Lab }) {
           aria-label="Due date"
           className={field}
         />
-        <button className="rounded-control bg-copper px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-copper-dark">
+        <button className="rounded-control bg-blue px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-dark">
           Add deadline
         </button>
       </form>

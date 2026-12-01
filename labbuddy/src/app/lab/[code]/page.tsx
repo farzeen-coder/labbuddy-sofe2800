@@ -1,25 +1,29 @@
 "use client";
-// Lab dashboard: loads the lab by its code and shows four tabs.
+// Lab dashboard: loads the lab by its code and shows five tabs.
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { rememberLab } from "@/lib/auth";
+import AccountBar from "@/components/AccountBar";
 import type { Lab } from "@/lib/types";
 import Checklist from "@/components/Checklist";
 import Partners from "@/components/Partners";
 import Deadlines from "@/components/Deadlines";
 import PercentError from "@/components/PercentError";
+import FilesTab from "@/components/FilesTab";
 
-const TABS = ["Checklist", "Partners", "Deadlines", "Percent error"] as const;
+const TABS = ["Checklist", "Partners", "Deadlines", "Percent error", "Files"] as const;
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen">
       <header className="app-header">
-        <div className="mx-auto max-w-4xl px-6 py-4">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-6 py-4">
           <Link href="/" className="text-xl font-bold tracking-tight">
             LabBuddy <span className="font-normal opacity-80">2.0</span>
           </Link>
+          <AccountBar />
         </div>
       </header>
       <main className="mx-auto max-w-4xl px-6 py-8">{children}</main>
@@ -40,7 +44,11 @@ export default function LabPage() {
       .select("*")
       .eq("code", code.toUpperCase())
       .maybeSingle()
-      .then(({ data }) => (data ? setLab(data) : setError("Lab not found. Check the code.")));
+      .then(({ data }) => {
+        if (!data) return setError("Lab not found. Check the code.");
+        setLab(data);
+        rememberLab(data.id); // adds it to "My labs" when logged in
+      });
   }, [code]);
 
   async function copyCode() {
@@ -119,8 +127,8 @@ export default function LabPage() {
         {tab === "Partners" && <Partners lab={lab} />}
         {tab === "Deadlines" && <Deadlines lab={lab} />}
         {tab === "Percent error" && <PercentError />}
+        {tab === "Files" && <FilesTab lab={lab} />}
       </div>
     </Shell>
   );
 }
-   
