@@ -6,12 +6,6 @@ import type { Lab } from "@/lib/types";
 import { BUCKET, ALLOWED, formatSize, safeName, validateFile, type LabFile } from "@/lib/files";
 import { buildReport, exportFileName, toJSON, toXML } from "@/lib/exportLab";
 
-const card = "rounded-2xl border border-white/10 bg-white/[0.07] shadow-xl shadow-black/10 backdrop-blur";
-const primary =
-  "rounded-lg bg-indigo-400 px-5 py-2.5 font-medium text-slate-900 transition hover:bg-indigo-300 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-indigo-900";
-const secondary =
-  "rounded-lg border border-white/15 bg-white/10 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/15 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300";
-
 const prettyDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
@@ -114,23 +108,23 @@ export default function FilesTab({ lab }: { lab: Lab }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {error && (
-        <p role="alert" className="rounded-lg border border-red-400/40 bg-red-500/10 px-4 py-2.5 text-sm text-red-200">
+        <p role="alert" className="text-sm font-medium text-overdue">
           {error}
         </p>
       )}
       {message && (
-        <p role="status" className="rounded-lg border border-emerald-300/30 bg-emerald-400/10 px-4 py-2.5 text-sm text-emerald-200">
+        <p role="status" className="text-sm font-medium text-ok">
           {message}
         </p>
       )}
 
-      <section className={`${card} p-5`}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section>
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-white">Lab files</h2>
-            <p className="text-sm text-slate-400">Up to 10 MB: {ALLOWED.join(", ")}</p>
+            <h2 className="text-lg font-bold">Lab files</h2>
+            <p className="text-sm text-ink-soft">Up to 10 MB: {ALLOWED.join(", ")}</p>
           </div>
           <input
             ref={picker}
@@ -141,54 +135,47 @@ export default function FilesTab({ lab }: { lab: Lab }) {
             id="lab-file-input"
             aria-label="Choose a file to upload"
           />
-          <button onClick={() => picker.current?.click()} disabled={uploading} className={primary}>
-            {uploading ? "Uploading..." : "Upload file"}
+          <button onClick={() => picker.current?.click()} disabled={uploading} className="btn-primary">
+            {uploading ? "Uploading…" : "Upload file"}
           </button>
         </div>
 
-        {loading && <p className="mt-4 text-sm text-slate-400">Loading...</p>}
+        {loading && <p className="mt-4 text-sm text-ink-soft">Loading files…</p>}
         {!loading && files.length === 0 && (
-          <p className="mt-4 rounded-lg border border-dashed border-white/15 px-4 py-5 text-center text-sm text-slate-400">
+          <p className="mt-4 rounded-control border border-dashed border-line-strong px-4 py-5 text-center text-sm text-ink-soft">
             No files yet. Upload the lab manual, data sheets or graphs.
           </p>
         )}
 
-        <ul className="mt-4 space-y-2">
+        <ul className="mt-4 divide-y divide-line">
           {files.map((f) => (
-            <li key={f.id} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+            <li key={f.id} className="flex items-center gap-3 py-3">
               <div className="min-w-0 flex-1">
-                <a
-                  href={downloadUrl(f)}
-                  className="block truncate font-medium text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
-                >
+                <a href={downloadUrl(f)} className="block truncate font-semibold text-ink hover:text-blue hover:underline">
                   {f.name}
                 </a>
-                <p className="text-sm text-slate-400">
+                <p className="font-mono text-xs text-ink-soft">
                   {formatSize(f.size)} · {prettyDate(f.created_at)}
                 </p>
               </div>
-              <button
-                onClick={() => remove(f)}
-                aria-label={`Delete ${f.name}`}
-                className="rounded-md px-1.5 text-slate-500 transition hover:bg-red-500/10 hover:text-red-300 focus-visible:text-red-300"
-              >
-                ✕
+              <button onClick={() => remove(f)} aria-label={`Delete ${f.name}`} className="link-btn">
+                Delete
               </button>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className={`${card} p-5`}>
-        <h2 className="text-lg font-semibold text-white">Export lab report</h2>
-        <p className="mt-1 text-sm text-slate-400">
+      <section className="border-t border-line pt-6">
+        <h2 className="text-lg font-bold">Export lab report</h2>
+        <p className="mt-1 text-sm text-ink-soft">
           Download everything in this lab (partners, progress, tasks, deadlines and file list) as a structured file.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <button onClick={() => exportReport("json")} disabled={exporting} className={secondary}>
+          <button onClick={() => exportReport("json")} disabled={exporting} className="btn-outline">
             Download JSON
           </button>
-          <button onClick={() => exportReport("xml")} disabled={exporting} className={secondary}>
+          <button onClick={() => exportReport("xml")} disabled={exporting} className="btn-outline">
             Download XML
           </button>
         </div>

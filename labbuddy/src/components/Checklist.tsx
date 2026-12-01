@@ -12,34 +12,6 @@ const SECTIONS: { key: Section; label: string }[] = [
   { key: "post", label: "Post-lab" },
 ];
 
-function SectionIcon({ kind }: { kind: Section }) {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="text-indigo-200"
-    >
-      {kind === "pre" ? (
-        <path d="M9 3h6M10 3v6.5L5 19a1.5 1.5 0 0 0 1.4 2h11.2A1.5 1.5 0 0 0 19 19l-5-9.5V3" />
-      ) : (
-        <>
-          <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-          <path d="M14 3v5h5M9 13h6M9 17h4" />
-        </>
-      )}
-    </svg>
-  );
-}
-
-const card = "rounded-2xl border border-white/10 bg-white/[0.07] p-5 shadow-xl shadow-black/10 backdrop-blur";
-
 export default function Checklist({ lab }: { lab: Lab }) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [title, setTitle] = useState("");
@@ -99,114 +71,96 @@ export default function Checklist({ lab }: { lab: Lab }) {
 
   return (
     <div className="space-y-6">
-      <div className={card}>
-        <div className="flex items-baseline justify-between text-sm font-medium text-slate-200">
-          <span>{allDone ? "All done. Nice work." : "Overall progress"}</span>
-          <span className="text-slate-300">
-            {overall.done}/{overall.total} done ({overall.percent}%)
-          </span>
-        </div>
+      <div className="flex items-center gap-4">
+        <span className="whitespace-nowrap text-sm font-semibold">
+          {allDone ? "All tasks done" : `${overall.done} of ${overall.total} tasks done`}
+        </span>
         <div
-          className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-white/10"
+          className="bar-track flex-1"
           role="progressbar"
           aria-valuenow={overall.percent}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label="Overall progress"
         >
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-violet-400 transition-all duration-500"
-            style={{ width: `${overall.percent}%` }}
-          />
+          <div className="bar-fill" style={{ width: `${overall.percent}%` }} />
         </div>
       </div>
 
       {error && (
-        <p role="alert" className="rounded-lg border border-red-400/40 bg-red-500/10 px-4 py-2.5 text-sm text-red-200">
+        <p role="alert" className="text-sm font-medium text-overdue">
           {error}
         </p>
       )}
 
-      <form onSubmit={add} className="flex flex-wrap gap-2">
-        <input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          aria-label="New task"
-          placeholder="Add a task, e.g. Read the lab manual"
-          className="min-w-0 flex-1 rounded-lg border border-white/15 bg-white/10 px-4 py-2.5 text-white outline-none transition placeholder:text-slate-400 focus:border-indigo-300 focus:bg-white/15 focus:ring-2 focus:ring-indigo-300/30"
-        />
-        <select
-          value={section}
-          onChange={(e) => setSection(e.target.value as Section)}
-          aria-label="Section"
-          className="rounded-lg border border-white/15 bg-white/10 px-3 py-2.5 text-white outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-300/30"
-        >
-          <option value="pre" className="text-slate-900">
-            Pre-lab
-          </option>
-          <option value="post" className="text-slate-900">
-            Post-lab
-          </option>
-        </select>
-        <button className="rounded-lg bg-indigo-400 px-5 py-2.5 font-medium text-slate-900 transition hover:bg-indigo-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-indigo-900">
-          Add
-        </button>
+      <form onSubmit={add} className="flex flex-wrap items-end gap-3">
+        <div className="min-w-[12rem] flex-1">
+          <label htmlFor="new-task" className="field-label">New task</label>
+          <input
+            id="new-task"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="e.g. Read the lab manual"
+            className="input"
+          />
+        </div>
+        <div>
+          <label htmlFor="task-section" className="field-label">Section</label>
+          <select
+            id="task-section"
+            value={section}
+            onChange={(e) => setSection(e.target.value as Section)}
+            className="input w-auto"
+          >
+            <option value="pre">Pre-lab</option>
+            <option value="post">Post-lab</option>
+          </select>
+        </div>
+        <button className="btn-primary">Add task</button>
       </form>
 
-      {loading && <p className="text-sm text-slate-400">Loading...</p>}
+      {loading && <p className="text-sm text-ink-faint">Loading tasks…</p>}
 
       {!loading &&
         SECTIONS.map(({ key, label }) => {
           const items = tasks.filter((t) => t.section === key);
           const p = progress(items);
           return (
-            <section key={key} className={card}>
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="flex items-center gap-2 text-lg font-semibold text-white">
-                  <SectionIcon kind={key} />
-                  {label}
-                </h2>
-                <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-slate-300">
-                  {p.done}/{p.total} done
+            <section key={key}>
+              <div className="flex items-baseline justify-between">
+                <h2 className="font-bold">{label}</h2>
+                <span className="text-xs text-ink-faint">
+                  {p.done} of {p.total} done
                 </span>
               </div>
               {items.length === 0 && (
-                <p className="rounded-lg border border-dashed border-white/15 px-4 py-5 text-center text-sm text-slate-400">
-                  No {label.toLowerCase()} tasks yet. Add your first one above.
+                <p className="mt-2 text-sm text-ink-faint">
+                  No {label.toLowerCase()} tasks yet. Add one above.
                 </p>
               )}
-              <ul className="space-y-1">
+              <ul className="mt-2 divide-y divide-line">
                 {items.map((t) => (
-                  <li
-                    key={t.id}
-                    className="group flex items-center gap-3 rounded-lg px-3 py-2 transition hover:bg-white/[0.06]"
-                  >
+                  <li key={t.id} className="flex items-center gap-3 py-2.5">
                     <input
                       type="checkbox"
                       id={`task-${t.id}`}
                       checked={t.done}
                       onChange={() => toggle(t)}
-                      className="h-5 w-5 cursor-pointer accent-indigo-400"
+                      className="h-4 w-4 cursor-pointer accent-blue"
                     />
                     <label
                       htmlFor={`task-${t.id}`}
-                      className={`flex-1 cursor-pointer transition ${
-                        t.done ? "text-slate-500 line-through" : "text-slate-100"
-                      }`}
+                      className={`flex-1 cursor-pointer text-sm ${t.done ? "text-ink-faint line-through" : ""}`}
                     >
                       {t.title}
                     </label>
-                    {t.assignee && (
-                      <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-slate-200">
-                        {t.assignee}
-                      </span>
-                    )}
+                    {t.assignee && <span className="text-xs font-bold">{t.assignee}</span>}
                     <button
                       onClick={() => remove(t)}
-                      aria-label={`Delete ${t.title}`}
-                      className="rounded-md px-1.5 text-slate-500 transition hover:bg-red-500/10 hover:text-red-300 focus-visible:text-red-300"
+                      aria-label={`Remove ${t.title}`}
+                      className="link-btn"
                     >
-                      ✕
+                      Remove
                     </button>
                   </li>
                 ))}
@@ -217,6 +171,7 @@ export default function Checklist({ lab }: { lab: Lab }) {
     </div>
   );
 }
+
   
       
  

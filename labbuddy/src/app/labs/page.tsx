@@ -1,5 +1,6 @@
 "use client";
-
+// My labs dashboard (Fadeel): every lab the logged-in student belongs to, with progress.
+// v2.0 styling uses the shared classes in globals.css.
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -10,10 +11,6 @@ import { useSession } from "@/lib/auth";
 import AccountBar from "@/components/AccountBar";
 
 type Row = { lab: Lab; joinedAt: string; done: number; total: number; percent: number };
-
-const card = "rounded-2xl border border-white/10 bg-white/[0.07] shadow-xl shadow-black/10 backdrop-blur";
-const field =
-  "w-full rounded-lg border border-white/15 bg-white/10 px-3.5 py-2.5 font-mono uppercase tracking-widest text-white outline-none transition placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-300/30";
 
 export default function MyLabsPage() {
   const router = useRouter();
@@ -85,92 +82,90 @@ export default function MyLabsPage() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-800 via-indigo-900 to-slate-800">
-      <div aria-hidden="true" className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-indigo-500/30 blur-3xl" />
-      <main className="relative mx-auto max-w-3xl px-4 py-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/" className="font-semibold tracking-tight text-slate-200 hover:text-white">
-            LabBuddy
+    <div className="min-h-screen">
+      <header className="app-header">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-6 py-4">
+          <Link href="/" className="text-xl font-bold tracking-tight">
+            LabBuddy <span className="font-normal opacity-80">2.0</span>
           </Link>
           <AccountBar />
         </div>
+      </header>
 
-        <div className="mt-8 flex flex-wrap items-end justify-between gap-3">
+      <main className="mx-auto max-w-4xl px-6 py-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-white">My labs</h1>
-            <p className="mt-1 text-sm text-slate-300">Every lab you&apos;ve created or joined while logged in.</p>
+            <h1 className="text-4xl font-extrabold tracking-tight">My labs</h1>
+            <p className="mt-1 text-ink-soft">Every lab you&apos;ve created or joined while logged in.</p>
           </div>
-          <Link
-            href="/#start"
-            className="rounded-lg bg-indigo-400 px-5 py-2.5 font-medium text-slate-900 transition hover:bg-indigo-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
+          <Link href="/#start" className="btn-primary">
             + New lab
           </Link>
         </div>
 
         {error && (
-          <p role="alert" className="mt-6 rounded-lg border border-red-400/40 bg-red-500/10 px-4 py-2.5 text-sm text-red-200">
+          <p role="alert" className="mt-6 text-sm font-medium text-overdue">
             {error}
           </p>
         )}
 
-        <form onSubmit={join} className={`${card} mt-6 flex flex-wrap items-center gap-2 p-4`}>
-          <label htmlFor="join-code" className="text-sm font-medium text-slate-200">
-            Join a lab
-          </label>
-          <input
-            id="join-code"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            maxLength={6}
-            placeholder="6-character code"
-            className={`${field} min-w-0 flex-1`}
-          />
-          <button className="rounded-lg border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/15">
-            Join
-          </button>
+        <form onSubmit={join} className="card mt-6 flex flex-wrap items-end gap-3">
+          <div className="min-w-0 flex-1">
+            <label htmlFor="join-code" className="field-label">Join a lab</label>
+            <input
+              id="join-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+              maxLength={6}
+              placeholder="6-character code"
+              autoComplete="off"
+              spellCheck={false}
+              className="input font-mono uppercase tracking-widest"
+            />
+          </div>
+          <button className="btn-dark">Join</button>
         </form>
 
-        {(loading || !ready) && <p className="mt-6 text-slate-300">Loading...</p>}
+        {(loading || !ready) && <p className="mt-6 text-ink-soft">Loading…</p>}
         {!loading && rows.length === 0 && (
-          <p className="mt-6 rounded-lg border border-dashed border-white/15 px-4 py-6 text-center text-sm text-slate-400">
-            No labs yet. Create one, or join with a code above.
-          </p>
+          <p className="mt-6 text-sm text-ink-soft">No labs yet. Create one, or join with a code above.</p>
         )}
 
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
           {rows.map(({ lab, done, total, percent }) => (
-            <li key={lab.id} className={`${card} flex flex-col p-5`}>
+            <li key={lab.id} className="card fade-up flex flex-col">
               <div className="flex items-start justify-between gap-2">
-                <Link href={`/lab/${lab.code}`} className="text-lg font-semibold text-white hover:underline">
+                <Link href={`/lab/${lab.code}`} className="text-lg font-bold hover:text-blue hover:underline">
                   {lab.name}
                 </Link>
-                <span className="rounded-md bg-white/10 px-2 py-0.5 font-mono text-xs text-indigo-100">{lab.code}</span>
+                <span className="rounded-control bg-code px-2 py-0.5 font-mono text-xs font-bold tracking-widest text-white">
+                  {lab.code}
+                </span>
               </div>
-              <p className="mt-1 text-sm text-slate-400">
-                {lab.partner1} &amp; {lab.partner2}
+              <p className="mt-1 text-sm text-ink-soft">
+                {lab.partner1} and {lab.partner2}
               </p>
-              <div className="mt-4 flex justify-between text-xs text-slate-300">
+              <div className="mt-4 flex justify-between text-xs font-semibold text-ink-soft">
                 <span>Progress</span>
                 <span>
                   {done}/{total} ({percent}%)
                 </span>
               </div>
               <div
-                className="mt-1 h-2 overflow-hidden rounded-full bg-white/10"
+                className="bar-track mt-1"
                 role="progressbar"
                 aria-valuenow={percent}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-label={`${lab.name} progress`}
               >
-                <div className="h-full bg-gradient-to-r from-indigo-400 to-violet-400" style={{ width: `${percent}%` }} />
+                <div className="bar-fill" style={{ width: `${percent}%` }} />
               </div>
               <div className="mt-4 flex items-center justify-between">
-                <Link href={`/lab/${lab.code}`} className="text-sm font-medium text-indigo-200 hover:text-white">
+                <Link href={`/lab/${lab.code}`} className="text-sm font-semibold text-blue hover:underline">
                   Open →
                 </Link>
-                <button onClick={() => leave(lab)} className="text-xs text-slate-400 hover:text-red-300">
+                <button onClick={() => leave(lab)} className="link-btn">
                   Remove from my labs
                 </button>
               </div>
