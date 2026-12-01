@@ -17,7 +17,7 @@ LabBuddy is a shared dashboard for lab partners. Engineering and CS students do 
 | | **Version 1** | **Version 2** |
 |---|---|---|
 | **Purpose** | Two-week sprint build, our first project together | Course project that extends v1 into a fuller product |
-| **Team** | Farzeen, Yumna, Jubaida | Farzeen, Yumna, Jubaida + Fadeel, Sameer |
+| **Team** | Farzeen, Yumna, Jubaida | Farzeen, Yumna, Jubaida + Fadil, Sameer |
 | **Repo & deployment** | Yumna owns the repo and the Vercel deployment | Farzeen duplicated the v1 repo, owns the v2 repo, and set up the Vercel deployment |
 | **Access** | Lab code only. No accounts, joining takes one step | ✅ **Login added**, plus the lab code |
 | **Checklist** | ✅ Pre-lab / Post-lab tasks with progress bars | ✅ Carried over |
@@ -25,7 +25,7 @@ LabBuddy is a shared dashboard for lab partners. Engineering and CS students do 
 | **Deadlines tracker** | ✅ Color-coded status | ✅ Carried over |
 | **Percent error calculator** | ✅ | ✅ Carried over |
 | **Export** | ❌ | ✅ **Added** [what gets exported, in what format] |
-| **Design** | Redesigned by Yumna from a generic first look | ✅ Carried over |
+| **Design** | designed by Yumna | ✅ AI slop redesigned by Yumna |
 | **Live sync** | Tabs re-read the database every 5 seconds | ✅ Carried over |
 
 **In short:** v1 proved the idea. Two partners, one code, one shared screen. v2 makes it something you'd actually keep using: your own login, and a way to take your lab data out and into your report.
@@ -77,16 +77,18 @@ A student creates a lab, enters both partners' names, and gets a 6-character cod
 - Set up the Vercel deployment, so every merge to `main` goes live automatically
 - His v1 work (database, dashboard, Deadlines tab) carries over. [Add anything else he built for v2.]
 
-**Fadeel: Login**
+**Fadill: Login**
 - Added user login. [Add details: sign-up method, how labs are tied to users.]
 
 **Sameer: Export**
 - Built the export feature. [Add details: what gets exported and in what format.]
 
-**Yumna and Jubaida**
-- Their v1 features carry over into v2, including Yumna's redesign. [Add anything they changed or built for v2.]
+**Yumna**
+- v1 features carried over into v2 and the ai-slop original design was redesigned into a more simpler and cleaner version.
 
----
+
+**Jubaida**
+-v1 features carried over into v2.
 
 ## How it's built
 
@@ -146,4 +148,4 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-key
 
 ---
 
-Built at Ontario Tech University by **Farzeen Farooq, Yumna Siddiqui, Jubaida Khatun, Fadeel, and Sameer**. Thanks for checking it out! 💙
+Built at Ontario Tech University by **Farzeen Farooq, Yumna Siddiqui, Jubaida Khatun, Fadil Shahin, and Sameer Qureshi**. Thanks for checking it out! 💙
