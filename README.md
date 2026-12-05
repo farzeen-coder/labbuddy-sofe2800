@@ -7,7 +7,7 @@ LabBuddy is a shared dashboard for lab partners. Engineering and CS students do 
 | | Version 1 | Version 2 |
 |---|---|---|
 | **Live site** | [project-sprint-lab-report-buddy-raj.vercel.app](https://project-sprint-lab-report-buddy-raj.vercel.app) | [labbuddy-sofe2800.vercel.app](https://labbuddy-sofe2800.vercel.app/) |
-| **Source** | [yumnasiddqui/Project-Sprint-LabReport-Buddy](https://github.com/yumnasiddqui/Project-Sprint-LabReport-Buddy) | [farzeen-coder/labbuddy-sofe2800](https://github.com/farzeen-coder/labbuddy-sofe2800) |
+| **Source** | [yumnasiddqui/Project-Sprint-LabReport-Buddy](https://github.com/yumnasiddqui/Project-Sprint-Lab-Report-Buddy) | [farzeen-coder/labbuddy-sofe2800](https://github.com/farzeen-coder/labbuddy-sofe2800) |
 | **Built for** | GDG x CS Project Sprint | SOFE 2800, Ontario Tech University |
 
 ---
